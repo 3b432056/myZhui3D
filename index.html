@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --panel:rgba(12,18,26,.80);
+  --panel:rgba(12,18,26,.82);
   --line:rgba(190,212,228,.24);
   --text:#e8eef3;
   --muted:#9fb0bd;
@@ -26,18 +26,18 @@ body{background:linear-gradient(180deg,var(--sky-top,#6f8fa6),var(--sky-bot,#b9c
 #stage canvas{display:block}
 button{font:inherit;color:inherit;cursor:pointer}
 
-/* 進場門扉遮罩 */
-#gateOverlay{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
-  background:radial-gradient(circle at 50% 42%,rgba(22,34,48,.94),rgba(8,12,18,.98));
-  backdrop-filter:blur(12px);transition:opacity .9s ease}
-#gateOverlay.done{opacity:0;pointer-events:none}
-#gateOverlay h2{margin:0;font-family:"Noto Serif TC",serif;font-size:36px;letter-spacing:.35em;color:#fff;text-shadow:0 2px 18px rgba(143,201,222,.35)}
-#gateOverlay p{margin:0 0 10px;font-size:13px;letter-spacing:.26em;color:var(--muted)}
-#btnEnter{padding:12px 34px;border-radius:999px;border:1px solid var(--accent);background:rgba(143,201,222,.16);
-  font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:.25em;color:#eef7fc;
-  box-shadow:0 0 24px rgba(143,201,222,.28);transition:.3s}
-#btnEnter:hover{background:var(--accent);color:#0b1118;transform:translateY(-2px);box-shadow:0 0 32px rgba(143,201,222,.55)}
-#gateOverlay small{font-size:11px;letter-spacing:.15em;color:rgba(159,176,189,.7)}
+/* 進場門扉畫面（點擊後同步解鎖瀏覽器音效播放） */
+#gateOverlay{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 42%,rgba(22,34,48,.92),rgba(8,12,18,.98));
+  backdrop-filter:blur(12px);transition:opacity .9s ease,visibility .9s}
+#gateOverlay.entered{opacity:0;visibility:hidden;pointer-events:none}
+#gateOverlay .crest{font-family:"Noto Serif TC",serif;font-size:13px;letter-spacing:.45em;color:var(--accent);margin-bottom:14px;opacity:.9}
+#gateOverlay h2{margin:0 0 10px;font-family:"Noto Serif TC",serif;font-size:38px;letter-spacing:.36em;color:#fff;font-weight:700}
+#gateOverlay p{margin:0 0 32px;font-size:13px;letter-spacing:.22em;color:var(--muted)}
+#btnEnter{padding:12px 34px;border-radius:999px;border:1px solid var(--accent);background:rgba(143,201,222,.14);
+  font-family:"Noto Serif TC",serif;font-size:16px;letter-spacing:.28em;color:#fff;transition:.3s;
+  box-shadow:0 0 24px rgba(143,201,222,.2)}
+#btnEnter:hover{background:var(--accent);color:#0b1118;box-shadow:0 0 32px rgba(143,201,222,.55);transform:translateY(-1px)}
 
 /* 標題 */
 #head{position:fixed;left:22px;top:18px;z-index:10;text-shadow:0 1px 10px rgba(0,0,0,.45)}
@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav-item.active{background:rgba(143,201,222,.22);border-color:var(--accent)}
 .nav-item.active i{background:var(--accent);color:#0b1118}
 .nav-item.locked{opacity:.55}
-#hint{position:fixed;left:22px;top:auto;bottom:22px;z-index:10;margin:0;font-size:12px;letter-spacing:.12em;
+#hint{position:fixed;left:22px;bottom:22px;z-index:10;margin:0;font-size:12px;letter-spacing:.12em;
   color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6);transition:opacity 1.5s}
 
 /* 3D 標籤 */
@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .label.hover,.label.active{border-color:var(--accent);background:rgba(20,34,46,.9);box-shadow:0 0 14px rgba(143,201,222,.5)}
 
 /* 右側資訊面板 */
-#panel{position:fixed;top:16px;right:16px;bottom:94px;width:min(390px,calc(100vw - 32px));z-index:20;overflow:auto;
+#panel{position:fixed;top:16px;right:16px;bottom:92px;width:min(390px,calc(100vw - 32px));z-index:20;overflow:auto;
   padding:24px 24px 18px;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(16px);
   transform:translateX(calc(100% + 28px));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 #panel.open{transform:none}
@@ -102,18 +102,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 底部控制列 */
 #bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:20;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;
-  padding:8px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
-#bar button{padding:7px 12px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.06);font-size:12px;letter-spacing:.08em;white-space:nowrap}
+  padding:8px 12px;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
+#bar button{padding:7px 12px;border-radius:10px;border:1px solid transparent;background:rgba(255,255,255,.06);font-size:12.5px;letter-spacing:.06em;white-space:nowrap;transition:.2s}
 #bar button:hover{background:rgba(255,255,255,.14)}
-#bar button.on{background:rgba(143,201,222,.24);border-color:var(--accent);color:#eef7fc}
-#bar .seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:rgba(0,0,0,.25)}
-#bar .seg button.on{background:var(--accent);color:#0b1118;border-color:transparent}
-#bar #btnTour.running,#bar #btnFast.running{background:var(--core);color:#fff;border-color:transparent}
+#bar .seg{display:flex;gap:3px;padding:3px;border-radius:11px;background:rgba(0,0,0,.28)}
+#bar .seg button{padding:5px 10px;border-radius:8px}
+#bar .seg button.on{background:var(--accent);color:#0b1118;font-weight:500}
+#bar #btnTour.running{background:var(--core);color:#fff}
+#bar #btnFast.running{background:#d69e36;color:#0b1118;font-weight:500}
+#bar #btnMusic.on{border-color:rgba(143,201,222,.5);color:var(--accent)}
 
-/* 時間滑桿組 */
-.time-box{display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:11px;background:rgba(0,0,0,.25);border:1px solid rgba(190,212,228,.14)}
-.time-box span{font-size:12px;letter-spacing:.06em;color:var(--accent);min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
-#timeSlider{width:96px;accent-color:var(--accent);cursor:pointer;height:4px}
+/* 時間滑桿區塊 */
+.time-box{display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.08)}
+.time-box span{font-size:12px;letter-spacing:.06em;color:#dce7ef;min-width:74px;text-align:center}
+#timeSlider{width:92px;accent-color:var(--accent);cursor:pointer}
 
 /* 圖例 */
 #legend{position:fixed;left:16px;bottom:76px;z-index:10;padding:12px 14px;border-radius:12px;background:var(--panel);
@@ -125,13 +127,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:rgba(12,18,26,.9);border:1px solid var(--accent);font-size:13px;letter-spacing:.1em;opacity:0;pointer-events:none;transition:.5s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media (max-width:860px){
+@media (max-width:900px){
   #head h1{font-size:20px} #head p{display:none}
   #nav{left:0;right:0;top:56px;width:auto;flex-direction:row;overflow-x:auto;padding:0 10px;gap:6px}
   .nav-item{flex:none;padding:6px 10px} .nav-item em{display:none} .nav-item:hover{transform:none}
   #hint,#legend{display:none!important}
   #panel{top:auto;left:10px;right:10px;width:auto;bottom:96px;height:44vh;transform:translateY(calc(100% + 110px))}
-  #bar{gap:5px;padding:6px;bottom:8px} #bar button{padding:6px 8px;font-size:11px}
+  #bar{gap:5px;padding:6px;bottom:8px} #bar button{padding:6px 8px;font-size:11.5px}
   #timeSlider{width:68px}
 }
 </style>
@@ -139,11 +141,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <div id="stage"></div>
 
+<!-- 進場門扉畫面 -->
 <div id="gateOverlay">
+  <div class="crest">雲 海 秘 境 ・ 浮 空 據 點</div>
   <h2>暮燁墜隳樓</h2>
-  <p>雲海深處・浮空情報組織空間導覽</p>
+  <p>踏入雲界，一覽六方據點與晝夜流轉</p>
   <button id="btnEnter">踏 入 山 門</button>
-  <small>點擊進入並開啟環境配樂（可於下方隨時關閉）</small>
 </div>
 
 <header id="head"><h1>暮燁墜隳樓</h1><p>浮空組織・3D 空間導覽地圖</p></header>
@@ -155,6 +158,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div><i style="background:var(--mid)"></i>日常運作區</div>
   <div><i style="background:var(--core)"></i>核心機密區</div>
 </div>
+
 <div id="bar">
   <div class="seg" id="layers">
     <button data-layer="overview" class="on">全覽</button>
@@ -167,8 +171,8 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button data-tmode="night">夜巡</button>
   </div>
   <div class="time-box">
-    <span id="timeLabel">12:00 白晝</span>
-    <input type="range" id="timeSlider" min="0" max="24" step="0.05" value="12" title="拖動調整時辰">
+    <span id="timeLabel">白晝 12:00</span>
+    <input id="timeSlider" type="range" min="0" max="24" step="0.05" value="12">
   </div>
   <button id="btnFast">⏩ 一天快轉</button>
   <button id="btnMusic" class="on">♪ 音樂開</button>
@@ -215,16 +219,16 @@ const STATIONS = [
     pos:[38,2,8], view:{dist:40,height:15,angle:1.0,up:3}, labelY:13, anchorY:6, ringR:12.5 },
 
   { id:4, name:'滄溟軒', sub:'藥毒同源', level:'中層', key:'mid',
-    place:'中層西側・雙生島', func:'救死扶傷',
-    org:'滄溟軒由「銜芳齋」（藥廬）與「聽瀾館」（醫館）兩座雙生島組成，以短橋相連。銜芳齋負責毒理研究與草藥培育，聽瀾館則負責外勤傷員救治。同一批藥材，在兩處往往有著截然不同的用途。',
-    person:{ title:'醫首・泠澈/藥首・葬荒', role:'醫病｜製藥', quote:'「救人一命，勝造七級浮屠。」<br>「送人一程，也是積德行善。」' },
+    place:'中層西側・雙生島（銜芳齋／聽瀾館）', func:'救死扶傷',
+    org:'滄溟軒由銜芳齋（藥廬）與聽瀾館（醫館）兩座雙生島組成，以短橋相連。銜芳齋負責毒理研究與草藥培育，聽瀾館則負責外勤傷員救治。同一批藥材，在兩處往往有著截然不同的用途。',
+    person:{ title:'醫首・泠澈 / 藥首・葬荒', role:'醫病｜製藥', quote:'「救人一命，勝造七級浮屠。」<br>「送人一程，也是積德行善。」' },
     route:'山門 → 滄溟軒 → 墜隳主樓',
     pos:[-36,0,-6], view:{dist:42,height:16,angle:-1.1,up:2}, labelY:12, anchorY:5, ringR:16 },
 
   { id:5, name:'墜隳主樓', sub:'權力與決策', level:'核心', key:'core',
     place:'中心制高點・核心主島', func:'組織總覽・核心決策',
     org:'墜隳主樓為組織核心所在，樓中事務的統籌、各據點的運作與重大決策皆由此處定奪。往來文書、委託紀錄與各方呈報亦匯集於此。主樓深處另有通往隱秘之地的線索，待訪客自行探尋。',
-    person:{ title:'樓主・晏朝景/代樓主・豔赨閣', role:'組織統籌與重大事務決策', quote:'「天下熙攘，皆可入局。」<br>「來者皆是客，空手可不行。」' },
+    person:{ title:'樓主・晏朝景 / 代樓主・豔赨閣', role:'組織統籌與重大事務決策', quote:'「天下熙攘，皆可入局。」<br>「來者皆是客，空手可不行。」' },
     route:'寒鴉台／煉神坊／滄溟軒 → 墜隳主樓 → 暗閣',
     pos:[0,10,-6], view:{dist:72,height:30,angle:.45,up:13}, labelY:42, anchorY:16, ringR:20.5 },
 
@@ -240,61 +244,66 @@ const LINKS = [[1,2],[1,3],[1,4],[2,5],[3,5],[4,5],[5,6]];
 const ORDER = [1,2,3,4,5,6];
 
 /* ════════════════════════════════════════════════════════════
-   ② 工具函式
+   ② 背景音樂設定（音檔與本 HTML 同層，不需子資料夾）
+   day.mp3   = 太荒神決（氣勢磅礴，配黃昏與夜巡）
+   night.mp3 = 流霞一笑無情客（輕巧靈動，配清晨與白晝）
    ════════════════════════════════════════════════════════════ */
-const $ = s => document.querySelector(s);
-const L = (a,b,t) => a + (b-a)*t;
-const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
-const smoothstep = (e0,e1,x) => { const t=clamp((x-e0)/(e1-e0),0,1); return t*t*(3-2*t); };
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const rnd = mulberry32(20261206);
-
-try{ await Promise.race([
-  document.fonts.load('700 48px "Noto Serif TC"','墜隳暮燁山門煉神坊暗閣銜芳齋聽瀾館'),
-  new Promise(r=>setTimeout(r,1500))]); }catch(e){}
-
-/* ════════════════════════════════════════════════════════════
-   ③ 背景音樂系統（白晝流霞一笑無情客 night.mp3 / 夜巡太荒神決 day.mp3）
-   ════════════════════════════════════════════════════════════ */
-const bgmDay = new Audio('./night.mp3');
-const bgmNight = new Audio('./day.mp3');
+const bgmDay = new Audio('./night.mp3');   // 清晨／白晝播放
+const bgmNight = new Audio('./day.mp3');   // 黃昏／夜晚播放
 bgmDay.loop = true;
 bgmNight.loop = true;
 bgmDay.volume = 0;
 bgmNight.volume = 0;
-bgmDay.preload = 'auto';
-bgmNight.preload = 'auto';
 
 let musicEnabled = true;
 let audioUnlocked = false;
-let dayGain = 0;
-let nightGain = 0;
 const MAX_VOL = 0.55;
 
-function unlockAndPlayMusic(){
+function tryStartAudio(){
   audioUnlocked = true;
   if(!musicEnabled) return;
   bgmDay.play().catch(()=>{});
   bgmNight.play().catch(()=>{});
 }
 
-function updateMusic(dt, nightFactor){
-  if(!audioUnlocked) return;
-  const targetDay = (musicEnabled && nightFactor < 0.72) ? (1 - smoothstep(0.35, 0.72, nightFactor)) * MAX_VOL : 0;
-  const targetNight = (musicEnabled && nightFactor > 0.28) ? smoothstep(0.28, 0.65, nightFactor) * MAX_VOL : 0;
+function updateBgm(dt, nightWeight){
+  if(!audioUnlocked || !musicEnabled){
+    [bgmDay, bgmNight].forEach(a=>{
+      if(a.volume > 0.005){
+        a.volume = Math.max(0, a.volume - dt * 0.6);
+      }else if(!a.paused){
+        a.volume = 0;
+        a.pause();
+      }
+    });
+    return;
+  }
+  const targetDay = (1 - nightWeight) * MAX_VOL;
+  const targetNight = nightWeight * MAX_VOL;
+  const step = dt * 0.45;
 
-  dayGain += (targetDay - dayGain) * Math.min(1, dt * 1.8);
-  nightGain += (targetNight - nightGain) * Math.min(1, dt * 1.8);
+  if(targetDay > 0.005 && bgmDay.paused) bgmDay.play().catch(()=>{});
+  if(targetNight > 0.005 && bgmNight.paused) bgmNight.play().catch(()=>{});
 
-  bgmDay.volume = clamp(dayGain, 0, 1);
-  bgmNight.volume = clamp(nightGain, 0, 1);
+  bgmDay.volume += (targetDay - bgmDay.volume) * Math.min(1, step * 3);
+  bgmNight.volume += (targetNight - bgmNight.volume) * Math.min(1, step * 3);
 
-  if(bgmDay.volume > 0.005 && bgmDay.paused) bgmDay.play().catch(()=>{});
-  if(bgmDay.volume <= 0.002 && !bgmDay.paused) bgmDay.pause();
-
-  if(bgmNight.volume > 0.005 && bgmNight.paused) bgmNight.play().catch(()=>{});
-  if(bgmNight.volume <= 0.002 && !bgmNight.paused) bgmNight.pause();
+  if(bgmDay.volume < 0.004 && targetDay === 0 && !bgmDay.paused) bgmDay.pause();
+  if(bgmNight.volume < 0.004 && targetNight === 0 && !bgmNight.paused) bgmNight.pause();
 }
+
+/* ════════════════════════════════════════════════════════════
+   ③ 工具函式
+   ════════════════════════════════════════════════════════════ */
+const $ = s => document.querySelector(s);
+const L = (a,b,t) => a + (b-a)*t;
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd = mulberry32(20261206);
+
+try{ await Promise.race([
+  document.fonts.load('700 48px "Noto Serif TC"','墜隳暮燁山門煉神坊暗閣銜芳齋聽瀾館'),
+  new Promise(r=>setTimeout(r,1500))]); }catch(e){}
 
 /* ════════════════════════════════════════════════════════════
    ④ 場景基礎
@@ -356,7 +365,7 @@ const haloMat = new THREE.MeshBasicMaterial({color:0x9fb6e8,fog:false,transparen
 const halo = new THREE.Mesh(new THREE.IcosahedronGeometry(28,1),haloMat); halo.position.copy(moon.position); sky.add(halo);
 
 /* ════════════════════════════════════════════════════════════
-   ⑤ 建模小工具 & Low-Poly 積木風小人系統
+   ⑤ 建模小工具
    ════════════════════════════════════════════════════════════ */
 const matCache = new Map();
 function mat(color,o={}){
@@ -414,7 +423,7 @@ function plaque(text,w,h,o={}){
   c.fillStyle=bg; c.fillRect(0,0,cv.width,cv.height);
   c.strokeStyle=border; c.lineWidth=10; c.strokeRect(5,5,cv.width-10,cv.height-10);
   c.fillStyle=fg; c.textAlign='center'; c.textBaseline='middle';
-  c.font=`700 ${Math.round(cv.height*.56)}px "Noto Serif TC","Songti TC","PMingLiU",serif`;
+  c.font=`700 ${Math.round(cv.height*.54)}px "Noto Serif TC","Songti TC","PMingLiU",serif`;
   c.fillText(text,cv.width/2,cv.height/2+4);
   const tex=new THREE.CanvasTexture(cv); tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=4;
   const m=new THREE.MeshBasicMaterial({map:tex,toneMapped:false});
@@ -424,112 +433,168 @@ function plaque(text,w,h,o={}){
   g.add(a,b); return g;
 }
 
-/* Low-Poly 積木風小人產生器 */
-const actors = [];
-function makePerson(o={}){
-  const {
-    robe = 0x455568,
-    trim = 0x26313d,
-    skin = 0xedd3be,
-    hair = 0x1b1e24,
-    longHair = false,
-    ponytail = false,
-    lantern = false,
-    hammer = false,
-    scale = 1
-  } = o;
-
-  const root = new THREE.Group();
-  root.scale.setScalar(scale);
-
-  // 腿部（以髖關節為軸心方便擺動）
-  const legL = new THREE.Group(); legL.position.set(-0.14, 0.56, 0);
-  const legR = new THREE.Group(); legR.position.set( 0.14, 0.56, 0);
-  box(legL, 0.20, 0.56, 0.22, trim, 0, -0.56, 0);
-  box(legR, 0.20, 0.56, 0.22, trim, 0, -0.56, 0);
-  root.add(legL, legR);
-
-  // 軀幹與衣擺
-  const torso = new THREE.Group(); torso.position.set(0, 0.56, 0);
-  box(torso, 0.52, 0.68, 0.32, robe, 0, 0, 0);
-  box(torso, 0.56, 0.14, 0.36, trim, 0, 0.02, 0);
-  root.add(torso);
-
-  // 手臂（以肩關節為軸心）
-  const armL = new THREE.Group(); armL.position.set(-0.34, 1.18, 0);
-  const armR = new THREE.Group(); armR.position.set( 0.34, 1.18, 0);
-  box(armL, 0.16, 0.54, 0.18, robe, 0, -0.48, 0);
-  box(armL, 0.13, 0.12, 0.14, skin, 0, -0.56, 0);
-  box(armR, 0.16, 0.54, 0.18, robe, 0, -0.48, 0);
-  box(armR, 0.13, 0.12, 0.14, skin, 0, -0.56, 0);
-  root.add(armL, armR);
-
-  // 鍛造鎚（煉神坊鍛首專用）
-  if(hammer){
-    box(armR, 0.06, 0.06, 0.72, 0x4b382a, 0, -0.52, 0.28);
-    box(armR, 0.24, 0.22, 0.36, 0x20262e, 0, -0.52, 0.62);
-  }
-
-  // 夜巡提燈（夜晚點亮）
-  let lanternObj = null;
-  if(lantern){
-    lanternObj = new THREE.Group();
-    lanternObj.position.set(0, -0.56, 0.26);
-    cyl(lanternObj, 0.02, 0.02, 0.24, 4, 0x3b2f2a, 0, -0.02, 0);
-    box(lanternObj, 0.18, 0.24, 0.18, glowWarm, 0, -0.26, 0);
-    armL.add(lanternObj);
-  }
-
-  // 頭部與髮型
-  const head = new THREE.Group(); head.position.set(0, 1.26, 0);
-  box(head, 0.42, 0.42, 0.42, skin, 0, 0, 0);
-  // 髮頂與劉海
-  box(head, 0.46, 0.16, 0.46, hair, 0, 0.32, -0.01);
-  box(head, 0.45, 0.34, 0.12, hair, 0, 0.08, -0.19);
-  if(longHair){
-    box(head, 0.44, 0.62, 0.12, hair, 0, -0.34, -0.19);
-    [-0.21, 0.21].forEach(sx => box(head, 0.08, 0.44, 0.14, hair, sx, -0.14, 0.08));
-  }
-  if(ponytail){
-    const bun = box(head, 0.18, 0.18, 0.18, hair, 0, 0.36, -0.22);
-    const tail = box(head, 0.14, 0.52, 0.14, hair, 0, -0.08, -0.28);
-    tail.rotation.x = 0.22;
-  }
-  root.add(head);
-
-  root.userData.rig = { legL, legR, armL, armR, head, torso, lanternObj };
-  return root;
-}
-
-/* 讓小人沿著路線點循環行走 */
-function addWalker(parent, waypoints, o={}){
-  const person = makePerson(o);
-  parent.add(person);
-  const pts = waypoints.map(p => p.clone ? p.clone() : new THREE.Vector3(...p));
-  const startIdx = Math.floor(rnd() * pts.length);
-  person.position.copy(pts[startIdx]);
-  actors.push({
-    type: 'walk',
-    m: person,
-    pts,
-    idx: (startIdx + 1) % pts.length,
-    speed: o.speed || (1.35 + rnd() * 0.55),
-    phase: rnd() * 6.28,
-    dayOnly: !!o.dayOnly,
-    nightPatrol: !!o.nightPatrol,
-    doorHide: o.doorHide || null, // { pos: Vector3, dur: number }
-    hideTimer: 0
-  });
-  return person;
-}
-
-/* 登記用陣列：每幀會更新 */
-const lamps=[], crows=[], sparks=[], orbiters=[], floaters=[];
+/* 登記用陣列 */
+const lamps=[], crows=[], sparks=[], orbiters=[], floaters=[], people=[];
 function addLamp(p,color,base,x,y,z,o={}){
   const l=new THREE.PointLight(color,0,o.dist||45,2); l.position.set(x,y,z); p.add(l);
   lamps.push({l,base,always:o.always||0,flicker:o.flicker||0,hidden:!!o.hidden}); return l;
 }
 
+/* ════════════════════════════════════════════════════════════
+   ⑤-B 古風 Low-Poly 小人建模系統（交領長袍、寬袖、髮髻／笠帽／提燈）
+   ════════════════════════════════════════════════════════════ */
+function makePerson(opts={}){
+  const {
+    robe=0x4f6473, trim=0xd9d2c5, hair=0x16191f, skin=0xedd2bc,
+    female=false, hat=false, lantern=false, hammer=false, seated=false
+  } = opts;
+
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+
+  // 下擺長袍（梯形棱柱，呈現古風長衫垂墜感）
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.28, 0.72, 6), mat(robe));
+  skirt.position.y = 0.36;
+  skirt.castShadow = true; skirt.receiveShadow = true;
+  body.add(skirt);
+
+  // 袍邊滾邊／腰帶
+  const sash = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.21, 0.11, 6), mat(trim));
+  sash.position.y = 0.72;
+  body.add(sash);
+
+  // 上身交領長衫
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.20, 0.46, 6), mat(robe));
+  torso.position.y = 0.96;
+  torso.castShadow = true;
+  body.add(torso);
+
+  // 交領前襟斜紋（古風對襟／交領辨識）
+  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.24), mat(trim));
+  collar.position.set(0, 1.05, 0.05);
+  collar.rotation.z = 0.32;
+  body.add(collar);
+
+  // 頭部與髮髻／長髮
+  const headGrp = new THREE.Group();
+  headGrp.position.y = 1.36;
+  body.add(headGrp);
+
+  const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17, 0), mat(skin));
+  head.castShadow = true;
+  headGrp.add(head);
+
+  // 後腦髮罩
+  const hairCap = new THREE.Mesh(new THREE.DodecahedronGeometry(0.185, 0), mat(hair));
+  hairCap.position.set(0, 0.03, -0.04);
+  headGrp.add(hairCap);
+
+  if(female){
+    // 女子高髻＋垂落長髮
+    const bun = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.18, 5), mat(hair));
+    bun.position.set(0, 0.22, -0.05);
+    headGrp.add(bun);
+    const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.56, 0.09), mat(hair));
+    backHair.position.set(0, -0.22, -0.14);
+    headGrp.add(backHair);
+  }else{
+    // 男子／少年束冠髮髻
+    const topKnot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.14, 5), mat(hair));
+    topKnot.position.set(0, 0.20, -0.03);
+    headGrp.add(topKnot);
+  }
+
+  if(hat){
+    // 竹編斗笠（旅人／訪客）
+    const brim = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.16, 8), mat(0x9e8356));
+    brim.position.y = 0.16;
+    headGrp.add(brim);
+  }
+
+  // 左手寬袖
+  const armL = new THREE.Group();
+  armL.position.set(-0.22, 1.12, 0);
+  const sleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.44, 0.16), mat(robe));
+  sleeveL.position.y = -0.18;
+  armL.add(sleeveL);
+  body.add(armL);
+
+  // 右手寬袖
+  const armR = new THREE.Group();
+  armR.position.set(0.22, 1.12, 0);
+  const sleeveR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.44, 0.16), mat(robe));
+  sleeveR.position.y = -0.18;
+  armR.add(sleeveR);
+  body.add(armR);
+
+  // 鍛鎚（煉神坊鍛首專用）
+  if(hammer){
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.52, 5), mat(0x4a3525));
+    handle.position.set(0, -0.36, 0.18);
+    handle.rotation.x = Math.PI / 2;
+    const hHead = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.28), mat(0x262c34));
+    hHead.position.set(0, -0.36, 0.42);
+    armR.add(handle, hHead);
+  }
+
+  // 夜巡提燈（夜晚走動時才點亮）
+  let lanternMesh = null, lanternGlow = null;
+  if(lantern){
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.34, 4), mat(0x3b2f2a));
+    stick.position.set(0, -0.38, 0.16);
+    stick.rotation.x = Math.PI / 2.4;
+    lanternGlow = new THREE.MeshStandardMaterial({
+      color:0x2b1d10, emissive:0xffc46b, emissiveIntensity:0, flatShading:true
+    });
+    lanternMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.22, 6), lanternGlow);
+    lanternMesh.position.set(0, -0.50, 0.28);
+    lanternMesh.visible = false;
+    armL.add(stick, lanternMesh);
+  }
+
+  // 若為躺椅姿態（暗閣閣首）
+  if(seated){
+    skirt.rotation.x = -Math.PI * 0.42;
+    skirt.position.set(0, 0.22, 0.26);
+    torso.rotation.x = -0.38;
+    torso.position.set(0, 0.52, -0.14);
+    collar.rotation.x = -0.38;
+    collar.position.set(0, 0.58, -0.06);
+    sash.rotation.x = -0.38;
+    sash.position.set(0, 0.34, -0.03);
+    headGrp.position.set(0, 0.84, -0.30);
+    armL.position.set(-0.22, 0.64, -0.18);
+    armR.position.set(0.22, 0.64, -0.18);
+    armL.rotation.x = -0.45;
+    armR.rotation.x = -0.45;
+  }
+
+  return { root, body, headGrp, armL, armR, lanternMesh, lanternGlow };
+}
+
+/* 註冊巡走／動作小人 */
+function addWalker(parent, personOpts, cfg){
+  const p = makePerson(personOpts);
+  parent.add(p.root);
+  people.push({
+    ...p,
+    mode: cfg.mode || 'loop',     // 'loop' | 'pingpong' | 'door' | 'guard' | 'crowSignal' | 'forge' | 'lounger'
+    pts: (cfg.pts || []).map(v => new THREE.Vector3(...v)),
+    seg: 0,
+    dir: 1,
+    t: cfg.startT || 0,
+    speed: cfg.speed || 1.3,
+    phase: rnd() * Math.PI * 2,
+    dayOnly: !!cfg.dayOnly,
+    nightLantern: !!cfg.nightLantern,
+    dwell: 0,
+    hiddenTimer: 0
+  });
+  return p;
+}
+
+/* 低多邊形浮島 */
 function jitter(geo,amt,seed){
   const p=geo.attributes.position;
   for(let i=0;i<p.count;i++){
@@ -572,7 +637,7 @@ function makeSparks(p,x,y,z){
 }
 
 /* ════════════════════════════════════════════════════════════
-   ⑥ 六座據點的建築與專屬小人配置
+   ⑥ 六座據點建築＋專屬小人配置
    ════════════════════════════════════════════════════════════ */
 function buildGate(){
   const g=new THREE.Group(); g.add(makeIsland(9,10,{top:0x4a6660}));
@@ -591,17 +656,22 @@ function buildGate(){
   tree(g,5.5,-2,1); tree(g,3,-5.5,1.2); tree(g,-2,-6,1.1); tree(g,6.2,3,.9);
   addLamp(g,0xffc46b,150,0,4,3.5);
 
-  // 1. 守門人：站立不動，偶爾抬手抓頭
-  const guard = makePerson({ robe:0x2f3b49, trim:0x7d2a27, hair:0x14171c, scale:1.05 });
-  guard.position.set(-2.3, 0, 1.3);
-  guard.rotation.y = 0.25;
-  g.add(guard);
-  actors.push({ type:'guard', m:guard, phase:0 });
+  // 1. 站著不動、偶爾抬手抓頭的守門人（夜間帶提燈）
+  const guard = addWalker(g, {robe:0x2b3642, trim:0x8f342e, hair:0x14171c, lantern:true}, {
+    mode:'guard', pts:[[-2.1, 0, 1.4]], nightLantern:true
+  });
+  guard.root.rotation.y = 0.22;
 
-  // 2. 兩三位走動的訪客（夜晚少數提燈巡夜，白天訪客較多）
-  addWalker(g, [[-1.2,0,7.2],[-1.0,0,2.2],[1.4,0,2.2],[1.6,0,6.8]], { robe:0x607285, trim:0x36424f, dayOnly:true });
-  addWalker(g, [[2.8,0,4.8],[4.2,0,1.2],[1.5,0,-2.5],[-2.5,0,-1.8]], { robe:0x78685a, trim:0x42382f, dayOnly:true });
-  addWalker(g, [[-3.5,0,5.2],[3.5,0,5.2],[2.5,0,-3.5],[-3.5,0,-3.5]], { robe:0x2b3440, trim:0x161b22, lantern:true, nightPatrol:true });
+  // 2. 兩三位在山門廣場走動的古風訪客（夜晚回屋）
+  addWalker(g, {robe:0x6e7d8a, trim:0xe8e0d0, hat:true}, {
+    mode:'loop', pts:[[0,0,7.4],[1.8,0,3.6],[2.4,0,-2.4],[-1.5,0,-3.2],[-1.6,0,3.4]], speed:1.25, dayOnly:true
+  });
+  addWalker(g, {robe:0x8c735b, trim:0xf0e6d6, female:true}, {
+    mode:'pingpong', pts:[[4.4,0,4.2],[1.4,0,1.6],[-2.2,0,-1.4]], speed:1.05, startT:0.4, dayOnly:true
+  });
+  addWalker(g, {robe:0x4b5c58, trim:0xc9d2cc}, {
+    mode:'loop', pts:[[-3.2,0,5.2],[0.8,0,5.5],[3.4,0,1.2],[0.5,0,-2.2]], speed:1.15, startT:0.7, dayOnly:true
+  });
 
   return g;
 }
@@ -626,16 +696,13 @@ function buildCrowTower(){
   for(let i=0;i<5;i++){ const c=makeCrow(); g.add(c);
     crows.push({c,R:8+rnd()*4,h:12+rnd()*8,sp:.35+rnd()*.25,a0:rnd()*6.28,ph:rnd()*6.28}); }
 
-  // 寒鴉台唯一人物：身著黑衣的女子・訊使（會接鳥放鳥）
-  const messenger = makePerson({ robe:0x151921, trim:0x2b3648, hair:0x0f1218, longHair:true, scale:1.0 });
-  messenger.position.set(1.8, 12.9, 2.2);
-  messenger.rotation.y = 0.65;
-  g.add(messenger);
-  const handCrow = makeCrow();
-  handCrow.scale.setScalar(0.65);
-  handCrow.visible = false;
-  messenger.add(handCrow);
-  actors.push({ type:'messenger', m:messenger, crow:handCrow, phase:0 });
+  // 寒鴉台：僅 1 名身著黑衣的女子（訊使・鴉玖），在塔頂平台接鳥放鳥
+  const messenger = addWalker(g, {
+    robe:0x13171f, trim:0x4a6b82, hair:0x0c0e12, female:true
+  }, {
+    mode:'crowSignal', pts:[[0, 12.9, 2.5]]
+  });
+  messenger.root.rotation.y = 0.35;
 
   return g;
 }
@@ -651,7 +718,10 @@ function buildForge(){
   addLamp(g,0xff8a3d,180,2,10,-2.8,{always:.6,flicker:1,dist:45});
   windows(g,-1.5,-1,10,6,1.6,3);
   box(g,.3,2,2.4,glowFire,3.55,.3,.2);
+
+  // 木牌改名「煉神坊」
   const pq=plaque('煉神坊',3.6,1.2); pq.position.set(-1.5,3.3,2.02); g.add(pq);
+
   cyl(g,1.3,1.5,.6,7,stone,6.2,0,2.8);
   put(g,new THREE.ConeGeometry(.9,1.2,5),glowFire,6.2,1.2,2.8);
   addLamp(g,0xff8a3d,200,6.2,2,2.8,{always:.7,flicker:1,dist:40});
@@ -664,35 +734,35 @@ function buildForge(){
   box(g,1.2,1.2,1.2,wood,-4,0,-5.6); box(g,1.2,1.2,1.2,wood,-2.7,0,-5.4); box(g,1.1,1.1,1.1,wood,-3.4,1.2,-5.5);
   tree(g,7,-3,.9);
 
-  // 鍛首・肂㱙：綠衣綠髮的女子在鐵砧旁敲敲打打
-  const smithMaster = makePerson({
-    robe: 0x3b7a57,
-    trim: 0x224a34,
-    hair: 0x52a876,
-    ponytail: true,
-    hammer: true,
-    scale: 0.96
+  // 鍛首・肂㱙：綠衣綠髮女子，在鐵砧旁敲敲打打
+  const smith = addWalker(g, {
+    robe:0x2f7a53, trim:0xb7e3c4, hair:0x245e40, female:true, hammer:true
+  }, {
+    mode:'forge', pts:[[2.2, 0, 4.9]]
   });
-  smithMaster.position.set(2.1, 0, 5.0);
-  smithMaster.rotation.y = Math.PI / 2;
-  g.add(smithMaster);
-  actors.push({ type:'smith', m:smithMaster, phase:0 });
+  smith.root.rotation.y = Math.PI * 0.45;
 
-  // 其他兩三個隨意走動的工匠／弟子
-  addWalker(g, [[-5.5,0,2.5],[-1.5,0,3.2],[1.2,0,3.2],[4.6,0,1.2]], { robe:0x4b5563, trim:0x272d36, dayOnly:true });
-  addWalker(g, [[5.2,0,-1.2],[5.8,0,4.5],[0.5,0,6.8],[-4.5,0,6.2]], { robe:0x5c493e, trim:0x2d241e, lantern:true });
-  addWalker(g, [[-7.2,0,-2.0],[-6.5,0,4.8],[-2.2,0,6.5],[-1.5,0,3.5]], { robe:0x3c4b59, trim:0x1f272e, dayOnly:true });
+  // 2～3 位隨意走動的工匠／取兵器弟子
+  addWalker(g, {robe:0x4a525d, trim:0xc4b8a6, lantern:true}, {
+    mode:'loop', pts:[[-5.2,0,2.6],[-1.2,0,3.4],[4.6,0,1.6],[4.5,0,-1.8],[-1.5,0,2.8]], speed:1.2, nightLantern:true
+  });
+  addWalker(g, {robe:0x635447, trim:0xdcd2c2}, {
+    mode:'pingpong', pts:[[-6.8,0,4.8],[-2.6,0,3.8],[1.2,0,6.6]], speed:1.1, startT:0.5, dayOnly:true
+  });
+  addWalker(g, {robe:0x3b4d59, trim:0x9eb3c2}, {
+    mode:'loop', pts:[[1.4,0,6.8],[5.4,0,5.2],[7.2,0,0.4],[4.6,0,3.2]], speed:1.15, startT:0.2, dayOnly:true
+  });
 
   return g;
 }
 
 function buildHerbClinic(){
   const g=new THREE.Group();
-  /* 銜芳齋（藥廬島） */
+  /* 藥廬島（銜芳齋） */
   const hg=new THREE.Group(); hg.position.set(-6,0,-3); hg.add(makeIsland(7,9,{top:0x44655a})); g.add(hg);
   box(hg,4.2,2.8,3.6,0x4a4036,-1.5,0,-1.2); roof(hg,5.4,4.8,2,0x1f3a36,-1.5,2.8,-1.2);
   windows(hg,-1.5,-1.2,4.2,3.6,1.5,2);
-  const pqHerb=plaque('銜芳齋',2.7,.92,{bg:'#162623',fg:'#d8ebe4',border:'#5f9e6b'}); pqHerb.position.set(-1.5,2.2,.66); hg.add(pqHerb);
+  const hpq=plaque('銜芳齋',2.6,.9,{bg:'#13221f',fg:'#d8e8dc',border:'#5f9e6b'}); hpq.position.set(-1.5,2.2,.65); hg.add(hpq);
 
   const pc=[0x5f9e6b,0x7e5fa0,0x9a3b4a,0x6fae8f];
   for(let r=0;r<3;r++){
@@ -709,11 +779,11 @@ function buildHerbClinic(){
   for(let i=0;i<4;i++) cone(hg,.15,.6,4,0x6fae8f,4.0+i*.4,1.5,-.4).rotation.x=Math.PI;
   tree(hg,-5,-1,.8); tree(hg,-3.5,-4.5,.9);
 
-  /* 聽瀾館（醫館島） */
+  /* 醫館島（聽瀾館） */
   const cg=new THREE.Group(); cg.position.set(7,-1.5,5); cg.add(makeIsland(6,8,{top:0x4a6a62})); g.add(cg);
   box(cg,5.6,3.2,4.2,0xaeb9c1,-.5,0,-1.2); roof(cg,6.8,5.4,2.2,0x2c4a52,-.5,3.2,-1.2);
   windows(cg,-.5,-1.2,5.6,4.2,1.8,2);
-  const pq=plaque('聽瀾館',2.8,.92,{bg:'#e9eef2',fg:'#7d2a27',border:'#2c4a52'}); pq.position.set(-.5,2.5,.92); cg.add(pq);
+  const pq=plaque('聽瀾館',2.6,.9,{bg:'#e9eef2',fg:'#7d2a27',border:'#2c4a52'}); pq.position.set(-.5,2.5,.92); cg.add(pq);
   put(cg,new THREE.TorusGeometry(1.5,.16,6,16),0x7d2a27,-.5,1.7,3.2);
   [[2.3,-2.3],[2.3,-.3],[4.9,-2.3],[4.9,-.3]].forEach(([x,z])=>box(cg,.25,2.3,.25,0x7d2a27,x+.2,0,z-.2));
   roof(cg,3.4,3.4,1.2,0x2c4a52,3.6,2.3,-1.3);
@@ -738,41 +808,30 @@ function buildHerbClinic(){
     [A,B].forEach(e=>box(g,.12,.9,.12,0x3b2f2a,e.x+perp.x*s*.75,e.y,e.z+perp.z*s*.75));
   });
 
-  // 6～7 個來醫病求藥的病人，跨過短橋在銜芳齋與聽瀾館之間來回走動
-  const patientColors = [
-    { robe:0x7c8b99, trim:0x4a5561 },
-    { robe:0x8c7a6b, trim:0x52453b },
-    { robe:0x657d78, trim:0x364744 },
-    { robe:0x766c85, trim:0x433c4d },
-    { robe:0x948772, trim:0x574e40 },
-    { robe:0x5d7285, trim:0x323f4a },
-    { robe:0x6d8272, trim:0x39473c }
+  // 6～7 位求藥／看診的病人與藥童，在銜芳齋與聽瀾館之間過橋往返
+  const bridgePathA = [
+    [-7.4, 0, -0.2], [-3.2, 0, -1.2], [A.x, A.y + 0.08, A.z],
+    [B.x, B.y + 0.08, B.z], [4.2, -1.5, 3.2], [6.5, -1.5, 1.5], [9.8, -1.5, 3.6]
   ];
-
-  // 橋面出入口座標
-  const bridgeStart = [A.x - dir.x * 0.6, 0, A.z - dir.z * 0.6];
-  const bridgeEnd   = [B.x + dir.x * 0.6, cg.position.y, B.z + dir.z * 0.6];
-
-  patientColors.forEach((col, idx) => {
-    const off = (idx - 3) * 0.25;
-    const path = [
-      [-6.5 + off, 0, 0.8],
-      [-2.2, 0, 0.2],
-      [bridgeStart[0], bridgeStart[1], bridgeStart[2]],
-      [bridgeEnd[0], bridgeEnd[1], bridgeEnd[2]],
-      [6.5, cg.position.y, 6.8 + off],
-      [9.5, cg.position.y, 4.2],
-      [6.2, cg.position.y, 2.2],
-      [bridgeEnd[0], bridgeEnd[1], bridgeEnd[2]],
-      [bridgeStart[0], bridgeStart[1], bridgeStart[2]],
-      [-3.5, 0, -3.2]
-    ];
-    addWalker(g, path, {
-      ...col,
-      speed: 1.15 + (idx % 3) * 0.22,
-      dayOnly: idx >= 2,        // 白天 7 位都出來，夜晚留 2 位提燈值夜／急診病人
-      lantern: idx < 2,
-      nightPatrol: idx < 2
+  const bridgePathB = [
+    [6.4, -1.5, 7.6], [5.8, -1.5, 3.6], [B.x, B.y + 0.08, B.z],
+    [A.x, A.y + 0.08, A.z], [-2.8, 0, -2.6], [-5.2, 0, -4.6]
+  ];
+  const patients = [
+    {robe:0x7d8c99, trim:0xeae4d8, female:false, path:bridgePathA, sp:1.15, st:0.05, nightLantern:true},
+    {robe:0x9c8275, trim:0xf2ece1, female:true,  path:bridgePathA, sp:0.95, st:0.42, dayOnly:true},
+    {robe:0x688279, trim:0xdce6df, female:false, path:bridgePathB, sp:1.10, st:0.15, nightLantern:true},
+    {robe:0x857899, trim:0xebe5f2, female:true,  path:bridgePathB, sp:1.00, st:0.65, dayOnly:true},
+    {robe:0xa39582, trim:0xf5efe6, female:false, hat:true, path:bridgePathA, sp:0.90, st:0.78, dayOnly:true},
+    {robe:0x57757a, trim:0xd6e4e6, female:true,  path:bridgePathB, sp:1.05, st:0.35, dayOnly:true},
+    {robe:0x756c63, trim:0xe3dcd3, female:false, path:bridgePathA, sp:1.02, st:0.55, dayOnly:true}
+  ];
+  patients.forEach(pt=>{
+    addWalker(g, {
+      robe:pt.robe, trim:pt.trim, female:pt.female, hat:pt.hat, lantern:!!pt.nightLantern
+    }, {
+      mode:'pingpong', pts:pt.path, speed:pt.sp, startT:pt.st,
+      dayOnly:!!pt.dayOnly, nightLantern:!!pt.nightLantern
     });
   });
 
@@ -815,25 +874,20 @@ function buildMain(){
   const hc=new THREE.Mesh(new THREE.ConeGeometry(1.3,6,5),glowBlue); hc.rotation.x=Math.PI; hc.position.y=-29; g.add(hc);
   addLamp(g,0xffc46b,260,0,5,10.5,{dist:55});
 
-  // 墜隳主樓 5～6 個小人走動，走入主樓正門會消失一會兒再走出來
-  const mainDoor = new THREE.Vector3(0, 2, 5.2);
+  // 墜隳主樓：5 個小人在廣場與迴廊走動，走進主樓正門會消失、再走出來
   const mainWalkers = [
-    { pts:[[-6.2,2,8.5],[-1.5,2,8.5],[0,2,5.2],[2.2,2,8.5],[6.5,2,8.5],[5.5,2,11.2],[-5.5,2,11.2]], robe:0x364354, trim:0x7d2a27, door:true, dayOnly:true },
-    { pts:[[6.5,2,7.8],[1.2,2,7.5],[0,2,5.2],[-2.0,2,7.8],[-6.5,2,7.8],[-6.5,2,-5.5],[6.5,2,-5.5]], robe:0x4b5869, trim:0x1f2630, door:true, dayOnly:true },
-    { pts:[[-10.2,2,5.5],[-5.5,2,6.5],[0,2,5.2],[5.5,2,6.5],[10.2,2,5.5],[8.5,2,9.8],[-8.5,2,9.8]], robe:0x5d4c46, trim:0x2b221f, door:true, dayOnly:true },
-    { pts:[[-7.5,2,10.5],[7.5,2,10.5],[7.5,2,-7.5],[-7.5,2,-7.5]], robe:0x252d38, trim:0x7d2a27, lantern:true, nightPatrol:true },
-    { pts:[[6.8,2,-6.8],[-6.8,2,-6.8],[-6.8,2,8.8],[0,2,5.2],[6.8,2,8.8]], robe:0x2e3947, trim:0x171d24, lantern:true, nightPatrol:true, door:true },
-    { pts:[[-4.5,2,11.8],[4.5,2,11.8],[3.2,2,7.2],[-3.2,2,7.2]], robe:0x667585, trim:0x39434d, dayOnly:true }
+    {robe:0x2d3847, trim:0x9e3832, female:false, pts:[[-6.2,2,8.4],[-1.8,2,7.4],[0,2,5.3]], sp:1.35, st:0.1, nightLantern:true},
+    {robe:0x526475, trim:0xd9d2c5, female:true,  pts:[[6.4,2,8.2],[2.1,2,7.2],[0,2,5.3]],  sp:1.25, st:0.5, nightLantern:true},
+    {robe:0x78322e, trim:0xe6dcc8, female:false, pts:[[-9.2,2,4.8],[-4.5,2,6.8],[0,2,5.3]], sp:1.30, st:0.3, dayOnly:true},
+    {robe:0x3c4b59, trim:0xb8c7d4, female:true,  pts:[[9.0,2,4.6],[4.4,2,6.6],[0,2,5.3]],  sp:1.20, st:0.75, dayOnly:true},
+    {robe:0x61594e, trim:0xe0d7c6, female:false, pts:[[0,2,12.4],[-2.2,2,9.2],[0,2,5.3]],  sp:1.15, st:0.45, dayOnly:true}
   ];
-
-  mainWalkers.forEach(w => {
-    addWalker(g, w.pts, {
-      robe: w.robe,
-      trim: w.trim,
-      lantern: !!w.lantern,
-      dayOnly: !!w.dayOnly,
-      nightPatrol: !!w.nightPatrol,
-      doorHide: w.door ? { pos: mainDoor, dur: 2.6 + rnd() * 1.4 } : null
+  mainWalkers.forEach(w=>{
+    addWalker(g, {
+      robe:w.robe, trim:w.trim, female:w.female, lantern:!!w.nightLantern
+    }, {
+      mode:'door', pts:w.pts, speed:w.sp, startT:w.st,
+      dayOnly:!!w.dayOnly, nightLantern:!!w.nightLantern
     });
   });
 
@@ -858,48 +912,30 @@ function buildHidden(){
   addLamp(g,0x62c4ff,140,0,3,3.5,{dist:30,hidden:true});
   addLamp(g,0xff4a3a,80,0,2,3.2,{dist:20,hidden:true});
 
-  // 門口一張木製躺椅 + 粉衣粉髮少年（閣首・赩赫）
+  // 門口躺椅＋粉衣粉髮少年（閣首・赩赫）
   const chair = new THREE.Group();
-  chair.position.set(-2.5, 0, 3.6);
-  chair.rotation.y = 0.42;
-  const wood = 0x4b362b, cushion = 0x262d38;
-  // 椅腳
-  [[-0.45,-0.75],[0.45,-0.75],[-0.45,0.65],[0.45,0.65]].forEach(([lx,lz])=>box(chair,0.1,0.38,0.1,wood,lx,0,lz));
-  // 椅身與靠背
-  box(chair, 1.0, 0.12, 1.55, wood, 0, 0.36, -0.05);
-  box(chair, 0.9, 0.08, 1.45, cushion, 0, 0.46, -0.05);
-  const backRest = box(chair, 1.0, 0.85, 0.12, wood, 0, 0.42, -0.78);
-  backRest.rotation.x = -0.52;
-  const backPad = box(chair, 0.88, 0.76, 0.08, cushion, 0, 0.46, -0.72);
-  backPad.rotation.x = -0.52;
-  [-0.52, 0.52].forEach(ax => box(chair, 0.08, 0.24, 1.1, wood, ax, 0.46, -0.1));
+  chair.position.set(-2.5, 0, 3.2);
+  chair.rotation.y = 0.48;
+  box(chair, 0.85, 0.14, 1.65, 0x4f392c, 0, 0.24, 0);
+  const backRest = box(chair, 0.85, 0.72, 0.14, 0x4f392c, 0, 0.34, -0.72);
+  backRest.rotation.x = -0.38;
+  [[-0.34,-0.66],[0.34,-0.66],[-0.34,0.66],[0.34,0.66]].forEach(([lx,lz])=>box(chair,0.1,0.28,0.1,0x33241b,lx,0,lz));
   g.add(chair);
 
-  // 粉衣粉髮少年・閣首（半躺姿勢）
-  const chief = makePerson({
-    robe: 0xe89eb8,
-    trim: 0xb86b86,
-    hair: 0xf4b6cc,
-    longHair: true,
-    scale: 0.94
+  const chief = addWalker(chair, {
+    robe:0xe89eb0, trim:0xfceef2, hair:0xf2a7ba, seated:true
+  }, {
+    mode:'lounger', pts:[[0, 0.16, 0.05]]
   });
-  chief.position.set(0, 0.54, -0.35);
-  const crig = chief.userData.rig;
-  crig.torso.rotation.x = -0.46;
-  crig.head.position.set(0, 1.18, -0.32);
-  crig.head.rotation.x = -0.15;
-  crig.armL.position.set(-0.34, 1.12, -0.26);
-  crig.armR.position.set( 0.34, 1.12, -0.26);
-  crig.armL.rotation.x = -0.35;
-  crig.armR.rotation.x = -0.35;
-  crig.legL.rotation.x = -1.48;
-  crig.legR.rotation.x = -1.48;
-  chair.add(chief);
-  actors.push({ type:'lounger', m:chief, phase:0 });
+  chief.root.position.set(0, 0.16, 0.05);
 
-  // 暗閣其餘兩三個隨意走動的暗衛小人
-  addWalker(g, [[2.6,0,3.8],[4.2,0,1.2],[3.4,0,-2.8],[-2.8,0,-3.2],[-4.2,0,0.6]], { robe:0x1c212b, trim:0x5c2623, lantern:true });
-  addWalker(g, [[-1.0,0,4.8],[3.8,0,3.2],[1.5,0,-3.8],[-3.8,0,-2.0]], { robe:0x252c38, trim:0x11151c });
+  // 暗閣其餘 2～3 位隨意走動的暗衛小人
+  addWalker(g, {robe:0x1b222c, trim:0x6e2b2b, lantern:true}, {
+    mode:'loop', pts:[[2.4,0,3.8],[4.2,0,0.4],[2.8,0,-3.4],[-2.8,0,-3.2],[-4.2,0,0.6]], speed:1.25, nightLantern:true
+  });
+  addWalker(g, {robe:0x252d38, trim:0x4e758c, female:true}, {
+    mode:'pingpong', pts:[[1.4,0,4.8],[3.8,0,2.2],[3.4,0,-1.8]], speed:1.1, startT:0.4
+  });
 
   return g;
 }
@@ -1006,9 +1042,7 @@ function refreshLayers(){
   document.querySelectorAll('#layers button').forEach(b=>b.classList.toggle('on',b.dataset.layer===layer));
 }
 
-/* ════════════════════════════════════════════════════════════
-   ⑨ 3D 標籤
-   ════════════════════════════════════════════════════════════ */
+/* 3D 標籤 */
 STATIONS.forEach(s=>{
   const el=document.createElement('div'); el.className='label';
   el.innerHTML=`<b>${String(s.id).padStart(2,'0')}</b><span>${s.name}</span>`;
@@ -1018,95 +1052,88 @@ STATIONS.forEach(s=>{
 });
 
 /* ════════════════════════════════════════════════════════════
-   ⑩ 五段式自然時辰光影（夜晚 → 清晨 → 白晝 → 黃昏 → 夜晚）
+   ⑨ 五段式自然天色系統（夜晚 → 清晨 → 白晝 → 黃昏 → 夜晚）
+   清冷克制色調，支援裝置時鐘自動模式、三段式切換、滑桿與一天快轉
    ════════════════════════════════════════════════════════════ */
-let timeMode = 'auto'; // 'auto' | 'day' | 'night'
+const C = h => new THREE.Color(h);
+const TIME_KEYS = [
+  { h: 0.0, top:C(0x050914), bot:C(0x141d38), cloud:C(0x2a3552), cloudOp:.78, sky:C(0x2c3b66), gnd:C(0x10172a), hemiI:0.95, sunC:C(0x6f8fd8), sunI:0.9,  sunP:[-50,68,30], star:1.0, nightW:1.0, warm:2.4, blue:2.6 },
+  { h: 4.8, top:C(0x080e1d), bot:C(0x1b243e), cloud:C(0x323d59), cloudOp:.80, sky:C(0x384870), gnd:C(0x151d30), hemiI:1.10, sunC:C(0x7c97d4), sunI:1.0,  sunP:[-75,35,35], star:0.85,nightW:0.9, warm:2.1, blue:2.3 },
+  // 清晨：淡粉紫天際＋冷金低角度光＋雲海微光
+  { h: 6.5, top:C(0x4b5c7a), bot:C(0xb8a3b4), cloud:C(0xe2d6dc), cloudOp:.86, sky:C(0xc9b9c7), gnd:C(0x5b5d6e), hemiI:2.05, sunC:C(0xf2d5a7), sunI:2.35, sunP:[-88,24,42], star:0.0, nightW:0.25,warm:0.8, blue:1.3 },
+  // 白晝：清冷雲霧白
+  { h: 12.0,top:C(0x6f8fa6), bot:C(0xb9cad6), cloud:C(0xf1f6fa), cloudOp:.88, sky:C(0xdfeaf2), gnd:C(0x55677a), hemiI:2.60, sunC:C(0xf4f7fb), sunI:3.20, sunP:[60,90,45],  star:0.0, nightW:0.0, warm:0.25,blue:0.9 },
+  // 黃昏：暗橘到紫灰天色＋拉長陰影＋燈火漸亮
+  { h: 17.8,top:C(0x3a4863), bot:C(0x9e7d78), cloud:C(0xc9aba3), cloudOp:.85, sky:C(0xa88b8c), gnd:C(0x414659), hemiI:1.85, sunC:C(0xe8a87c), sunI:2.25, sunP:[88,22,-32], star:0.15,nightW:0.65,warm:1.6, blue:1.8 },
+  { h: 19.6,top:C(0x0c1324), bot:C(0x212945), cloud:C(0x36415e), cloudOp:.80, sky:C(0x36446b), gnd:C(0x141b2e), hemiI:1.10, sunC:C(0x7592d6), sunI:1.05, sunP:[65,55,-20], star:0.85,nightW:0.95,warm:2.2, blue:2.4 },
+  { h: 24.0,top:C(0x050914), bot:C(0x141d38), cloud:C(0x2a3552), cloudOp:.78, sky:C(0x2c3b66), gnd:C(0x10172a), hemiI:0.95, sunC:C(0x6f8fd8), sunI:0.9,  sunP:[-50,68,30], star:1.0, nightW:1.0, warm:2.4, blue:2.6 }
+];
+
+let timeMode = 'auto';   // 'auto' | 'day' | 'night' | 'manual'
 let fastForward = false;
-let simHour = new Date().getHours() + new Date().getMinutes()/60;
-let currentNightFactor = 0;
-let reveal=0, veilT=-1;
+function getDeviceHour(){
+  const d = new Date();
+  return d.getHours() + d.getMinutes()/60 + d.getSeconds()/3600;
+}
+let simHour = getDeviceHour();
+let nightWeight = 0, reveal = 0, veilT = -1;
+const tmpC = new THREE.Color(), tmpC2 = new THREE.Color();
 
-const C = h=>new THREE.Color(h);
-const PALETTE = {
-  night: {
-    top: C(0x060a16), bot: C(0x16203a), cloud: C(0x283450), cloudOp: 0.78,
-    sky: C(0x2c3b66), gnd: C(0x10172a), hemiI: 0.95,
-    sun: C(0x7090d8), sunI: 0.95, sunPos: [-48, 68, 28],
-    stars: 1.0, moon: 1.0, glowW: 2.5, glowB: 2.6, nightF: 1.0
-  },
-  dawn: {
-    top: C(0x4b5675), bot: C(0xa98f9d), cloud: C(0xd9c5cc), cloudOp: 0.85,
-    sky: C(0xc2a7b4), gnd: C(0x494f63), hemiI: 1.75,
-    sun: C(0xe5bd8a), sunI: 2.05, sunPos: [88, 26, 52],
-    stars: 0.25, moon: 0.35, glowW: 1.35, glowB: 1.65, nightF: 0.45
-  },
-  day: {
-    top: C(0x6f8fa6), bot: C(0xb9cad6), cloud: C(0xf1f6fa), cloudOp: 0.88,
-    sky: C(0xdfeaf2), gnd: C(0x55677a), hemiI: 2.60,
-    sun: C(0xf4f7fb), sunI: 3.20, sunPos: [52, 92, 42],
-    stars: 0.0, moon: 0.0, glowW: 0.25, glowB: 0.90, nightF: 0.0
-  },
-  dusk: {
-    top: C(0x3a435e), bot: C(0x9a6d68), cloud: C(0xc49c96), cloudOp: 0.84,
-    sky: C(0xb88b84), gnd: C(0x3c4152), hemiI: 1.65,
-    sun: C(0xde9164), sunI: 2.15, sunPos: [-85, 24, 48],
-    stars: 0.35, moon: 0.45, glowW: 1.65, glowB: 1.85, nightF: 0.55
-  }
-};
-
-function getAtmosphereState(h){
-  const hour = ((h % 24) + 24) % 24;
-  if(hour < 4.5) return { a: PALETTE.night, b: PALETTE.night, k: 0, stage: '深夜' };
-  if(hour < 6.5) return { a: PALETTE.night, b: PALETTE.dawn,  k: smoothstep(4.5, 6.5, hour), stage: '清晨' };
-  if(hour < 8.5) return { a: PALETTE.dawn,  b: PALETTE.day,   k: smoothstep(6.5, 8.5, hour), stage: '清晨' };
-  if(hour < 16.5)return { a: PALETTE.day,   b: PALETTE.day,   k: 0, stage: '白晝' };
-  if(hour < 18.5)return { a: PALETTE.day,   b: PALETTE.dusk,  k: smoothstep(16.5, 18.5, hour), stage: '黃昏' };
-  if(hour < 20.5)return { a: PALETTE.dusk,  b: PALETTE.night, k: smoothstep(18.5, 20.5, hour), stage: '黃昏' };
-  return { a: PALETTE.night, b: PALETTE.night, k: 0, stage: '夜巡' };
+function stageNameForHour(h){
+  if(h >= 5.2 && h < 8.2) return '清晨';
+  if(h >= 8.2 && h < 16.5) return '白晝';
+  if(h >= 16.5 && h < 19.3) return '黃昏';
+  return '夜巡';
+}
+function formatHourText(h){
+  const hh = Math.floor(h) % 24;
+  const mm = Math.floor((h - Math.floor(h)) * 60);
+  return `${stageNameForHour(h)} ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
 }
 
-const tmp = new THREE.Color();
-function applyHour(h){
-  const { a, b, k, stage } = getAtmosphereState(h);
+function applySkyByHour(hour){
+  const h = ((hour % 24) + 24) % 24;
+  let i = 0;
+  while(i < TIME_KEYS.length - 2 && h >= TIME_KEYS[i+1].h) i++;
+  const A = TIME_KEYS[i], B = TIME_KEYS[i+1];
+  const raw = (h - A.h) / (B.h - A.h);
+  const k = raw * raw * (3 - 2 * raw); // smoothstep
 
-  tmp.copy(a.top).lerp(b.top, k);
-  document.body.style.setProperty('--sky-top', '#' + tmp.getHexString());
+  tmpC.copy(A.top).lerp(B.top, k);
+  document.body.style.setProperty('--sky-top', '#' + tmpC.getHexString());
 
-  tmp.copy(a.bot).lerp(b.bot, k);
-  document.body.style.setProperty('--sky-bot', '#' + tmp.getHexString());
-  scene.fog.color.copy(tmp);
+  tmpC2.copy(A.bot).lerp(B.bot, k);
+  document.body.style.setProperty('--sky-bot', '#' + tmpC2.getHexString());
+  scene.fog.color.copy(tmpC2);
 
-  hemi.intensity = L(a.hemiI, b.hemiI, k);
-  hemi.color.copy(a.sky).lerp(b.sky, k);
-  hemi.groundColor.copy(a.gnd).lerp(b.gnd, k);
+  hemi.intensity = L(A.hemiI, B.hemiI, k);
+  hemi.color.copy(A.sky).lerp(B.sky, k);
+  hemi.groundColor.copy(A.gnd).lerp(B.gnd, k);
 
-  sun.intensity = L(a.sunI, b.sunI, k);
-  sun.color.copy(a.sun).lerp(b.sun, k);
+  sun.intensity = L(A.sunI, B.sunI, k);
+  sun.color.copy(A.sunC).lerp(B.sunC, k);
   sun.position.set(
-    L(a.sunPos[0], b.sunPos[0], k),
-    L(a.sunPos[1], b.sunPos[1], k),
-    L(a.sunPos[2], b.sunPos[2], k)
+    L(A.sunP[0], B.sunP[0], k),
+    L(A.sunP[1], B.sunP[1], k),
+    L(A.sunP[2], B.sunP[2], k)
   );
 
-  tmp.copy(a.cloud).lerp(b.cloud, k);
-  cloudMats.forEach(m => m.color.copy(tmp));
-  cloudMat.opacity = L(a.cloudOp, b.cloudOp, k);
+  tmpC.copy(A.cloud).lerp(B.cloud, k);
+  cloudMats.forEach(m => m.color.copy(tmpC));
+  cloudMat.opacity = L(A.cloudOp, B.cloudOp, k);
 
-  stars.material.opacity = L(a.stars, b.stars, k);
-  const mOp = L(a.moon, b.moon, k);
-  moonMat.opacity = mOp;
-  haloMat.opacity = mOp * 0.16;
+  const st = L(A.star, B.star, k);
+  stars.material.opacity = st;
+  moonMat.opacity = st;
+  haloMat.opacity = st * 0.16;
 
-  glowWarm.emissiveIntensity = L(a.glowW, b.glowW, k);
-  glowBlue.emissiveIntensity = L(a.glowB, b.glowB, k);
-  currentNightFactor = L(a.nightF, b.nightF, k);
+  nightWeight = L(A.nightW, B.nightW, k);
+  glowWarm.emissiveIntensity = L(A.warm, B.warm, k);
+  glowBlue.emissiveIntensity = L(A.blue, B.blue, k);
 
-  // 更新底部時鐘顯示與滑桿
-  const hh = Math.floor(((h % 24) + 24) % 24);
-  const mm = Math.floor((((h % 24) + 24) % 24 - hh) * 60);
-  $('#timeLabel').textContent = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} ${stage}`;
+  $('#timeLabel').textContent = formatHourText(h);
   if(document.activeElement !== $('#timeSlider')){
-    $('#timeSlider').value = (((h % 24) + 24) % 24).toFixed(2);
+    $('#timeSlider').value = h.toFixed(2);
   }
 }
 
@@ -1118,7 +1145,7 @@ function unlockHidden(msg){
 }
 
 /* ════════════════════════════════════════════════════════════
-   ⑪ 鏡頭運鏡（Fly-to）、導覽、選取
+   ⑩ 鏡頭運鏡、導覽、選取
    ════════════════════════════════════════════════════════════ */
 let tween=null;
 const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
@@ -1146,6 +1173,7 @@ function selectStation(id,o={}){
 function closePanel(){ current=null; $('#panel').classList.remove('open'); refreshNav(); }
 function goOverview(){ stopTour(); closePanel(); flyTo(OV.pos.clone(),OV.target.clone(),2.6,()=>{controls.autoRotate=true;}); }
 
+/* 導覽模式 */
 const tour={on:false,i:0,dwell:0};
 function startTour(){ tour.on=true; tour.i=0; $('#btnTour').textContent='■ 停止導覽'; $('#btnTour').classList.add('running'); stepTour(); }
 function stepTour(){ selectStation(ORDER[tour.i],{tour:true}); tour.dwell=5.5; }
@@ -1153,7 +1181,7 @@ function stopTour(){ if(!tour.on) return; tour.on=false; $('#btnTour').textConte
 function finishTour(){ stopTour(); toast('導覽完成'); goOverview(); }
 
 /* ════════════════════════════════════════════════════════════
-   ⑫ 介面事件綁定
+   ⑪ 介面事件綁定
    ════════════════════════════════════════════════════════════ */
 const nav=$('#nav');
 STATIONS.forEach(s=>{
@@ -1189,67 +1217,75 @@ function renderPanel(s){
     </div>`;
   $('#panel').scrollTop=0;
 }
-
-// 進場門扉點擊：解鎖音訊並進入世界
-$('#btnEnter').addEventListener('click', () => {
-  unlockAndPlayMusic();
-  $('#gateOverlay').classList.add('done');
-});
-
 $('#panel').addEventListener('click',e=>{
   if(e.target.closest('.close')) return closePanel();
   const b=e.target.closest('[data-go]'); if(b && !b.disabled && b.dataset.go) selectStation(+b.dataset.go);
 });
 $('#layers').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ layer=b.dataset.layer; refreshLayers(); } });
 
-// 三段式時辰切換（自動 / 白晝 / 夜巡）
+// 三段式時間模式切換
 function setTimeMode(mode){
   timeMode = mode;
-  document.querySelectorAll('#timeModes button').forEach(b => b.classList.toggle('on', b.dataset.tmode === mode));
-  if(mode === 'day'){
-    fastForward = false; $('#btnFast').classList.remove('running'); $('#btnFast').textContent = '⏩ 一天快轉';
-    simHour = 12;
-  } else if(mode === 'night'){
-    fastForward = false; $('#btnFast').classList.remove('running'); $('#btnFast').textContent = '⏩ 一天快轉';
-    simHour = 23;
-  } else if(mode === 'auto' && !fastForward){
-    const now = new Date();
-    simHour = now.getHours() + now.getMinutes()/60;
+  fastForward = false;
+  $('#btnFast').classList.remove('running');
+  $('#btnFast').textContent = '⏩ 一天快轉';
+  document.querySelectorAll('#timeModes button').forEach(b=>b.classList.toggle('on', b.dataset.tmode === mode));
+  if(mode === 'auto'){
+    simHour = getDeviceHour();
+    toast('已切換為裝置本地時間');
+  }else if(mode === 'day'){
+    simHour = 12.0;
+  }else if(mode === 'night'){
+    simHour = 22.5;
   }
 }
-$('#timeModes').addEventListener('click', e => {
+$('#timeModes').addEventListener('click', e=>{
   const b = e.target.closest('button');
   if(b) setTimeMode(b.dataset.tmode);
 });
 
-// 手動時間滑桿
-$('#timeSlider').addEventListener('input', e => {
+// 手動拖曳時間滑桿
+$('#timeSlider').addEventListener('input', e=>{
+  timeMode = 'manual';
   fastForward = false;
   $('#btnFast').classList.remove('running');
   $('#btnFast').textContent = '⏩ 一天快轉';
-  timeMode = 'manual';
-  document.querySelectorAll('#timeModes button').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('#timeModes button').forEach(b=>b.classList.remove('on'));
   simHour = parseFloat(e.target.value);
 });
 
 // 一天快轉（約 60 秒跑完 24 小時）
-$('#btnFast').addEventListener('click', () => {
+$('#btnFast').addEventListener('click', ()=>{
   fastForward = !fastForward;
-  $('#btnFast').classList.toggle('running', fastForward);
-  $('#btnFast').textContent = fastForward ? '⏸ 停止快轉' : '⏩ 一天快轉';
   if(fastForward){
     timeMode = 'manual';
-    document.querySelectorAll('#timeModes button').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('#timeModes button').forEach(b=>b.classList.remove('on'));
+    $('#btnFast').classList.add('running');
+    $('#btnFast').textContent = '⏸ 停止快轉';
+    toast('⏩ 雲海時辰流轉中（60 秒一日）');
+  }else{
+    $('#btnFast').classList.remove('running');
+    $('#btnFast').textContent = '⏩ 一天快轉';
   }
 });
 
 // 音樂開關
-$('#btnMusic').addEventListener('click', () => {
+$('#btnMusic').addEventListener('click', ()=>{
   musicEnabled = !musicEnabled;
-  if(musicEnabled && !audioUnlocked) unlockAndPlayMusic();
   $('#btnMusic').classList.toggle('on', musicEnabled);
   $('#btnMusic').textContent = musicEnabled ? '♪ 音樂開' : '♪ 音樂關';
+  if(musicEnabled) tryStartAudio();
 });
+
+// 進場按鈕（解除瀏覽器自動播放限制並直接播放背景音樂）
+$('#btnEnter').addEventListener('click', ()=>{
+  $('#gateOverlay').classList.add('entered');
+  tryStartAudio();
+  setTimeout(()=>{ $('#hint').style.opacity=0; }, 12000);
+});
+
+// 若使用者未點進場鈕就先點擊頁面任何地方，也自動嘗試解鎖音樂
+addEventListener('pointerdown', ()=>{ if(!audioUnlocked) tryStartAudio(); }, {once:true});
 
 $('#btnTour').addEventListener('click',()=> tour.on ? stopTour() : startTour());
 $('#btnHome').addEventListener('click',goOverview);
@@ -1291,144 +1327,168 @@ addEventListener('resize',()=>{
 });
 
 /* ════════════════════════════════════════════════════════════
-   ⑬ 主迴圈（含小人作息、動作與五段光影更新）
+   ⑫ 小人行為與路徑動畫更新
    ════════════════════════════════════════════════════════════ */
-const clock=new THREE.Clock();
-refreshNav(); refreshLayers(); applyHour(simHour);
+const tmpDir = new THREE.Vector3();
+function updatePeople(dt, t){
+  const isNight = nightWeight > 0.62;
 
-const moveDir = new THREE.Vector3();
-function updateActors(dt, t, nightF){
-  const isNight = nightF > 0.62;
+  people.forEach(p=>{
+    // 日間訪客／病人夜晚回屋休息
+    if(p.dayOnly){
+      p.root.visible = !isNight;
+      if(!p.root.visible) return;
+    }else{
+      p.root.visible = true;
+    }
 
-  actors.forEach(a => {
-    const rig = a.m.userData.rig;
+    // 夜晚提燈開關
+    if(p.lanternMesh && p.lanternGlow){
+      p.lanternMesh.visible = isNight;
+      p.lanternGlow.emissiveIntensity = isNight ? 2.1 : 0;
+    }
 
-    if(a.type === 'guard'){
-      // 山門守門人：偶爾抬手抓抓頭
-      const cycle = (t * 0.42 + a.phase) % 7.0;
-      if(cycle < 1.6){
-        const k = Math.sin((cycle / 1.6) * Math.PI);
-        rig.armR.rotation.x = -2.45 * k;
-        rig.armR.rotation.z = -0.35 * k;
-        rig.head.rotation.z = 0.14 * Math.sin(cycle * 9);
-      } else {
-        rig.armR.rotation.x = 0;
-        rig.armR.rotation.z = 0;
-        rig.head.rotation.z = 0;
-        rig.head.rotation.y = Math.sin(t * 0.45) * 0.12;
+    // 1. 山門守門人：站立不動，偶爾抬手抓頭
+    if(p.mode === 'guard'){
+      p.root.position.copy(p.pts[0]);
+      const cycle = (t * 0.32 + p.phase) % 1;
+      if(cycle > 0.72){
+        const k = Math.sin(((cycle - 0.72) / 0.28) * Math.PI);
+        p.armR.rotation.x = -2.2 * k;
+        p.armR.rotation.z = -0.35 * k;
+        p.headGrp.rotation.z = 0.16 * Math.sin(t * 14) * k;
+      }else{
+        p.armR.rotation.x = 0;
+        p.armR.rotation.z = 0;
+        p.headGrp.rotation.z = 0;
+      }
+      if(isNight && p.lanternMesh){
+        p.armL.rotation.x = -0.35;
+      }else{
+        p.armL.rotation.x = 0;
       }
       return;
     }
 
-    if(a.type === 'messenger'){
-      // 寒鴉台黑衣女子訊使：偶爾抬手接鳥放鳥
-      const cycle = (t * 0.55 + a.phase) % 8.5;
-      if(cycle < 2.6){
-        const lift = Math.sin((cycle / 2.6) * Math.PI);
-        rig.armR.rotation.x = -1.35 * lift;
-        rig.armR.rotation.z = -0.25 * lift;
-        rig.head.rotation.x = -0.18 * lift;
-        if(a.crow){
-          a.crow.visible = true;
-          const flyOut = clamp((cycle - 1.1) / 1.5, 0, 1);
-          a.crow.position.set(0.45 + flyOut * 2.2, 1.45 + flyOut * 3.2, 0.7 + flyOut * 1.8);
-          a.crow.rotation.y = 0.5;
-          const flap = Math.sin(t * 14) * 0.65;
-          a.crow.userData.pl.rotation.z = flap;
-          a.crow.userData.pr.rotation.z = -flap;
+    // 2. 寒鴉台黑衣女訊使：偶爾抬手引導信鴉起降
+    if(p.mode === 'crowSignal'){
+      p.root.position.copy(p.pts[0]);
+      const wave = (t * 0.28 + p.phase) % 1;
+      if(wave > 0.6){
+        const k = Math.sin(((wave - 0.6) / 0.4) * Math.PI);
+        p.armR.rotation.x = -1.75 * k;
+        p.armR.rotation.z = -0.25 * k;
+        p.headGrp.rotation.x = -0.22 * k;
+      }else{
+        p.armR.rotation.x = Math.sin(t * 1.4) * 0.05;
+        p.armR.rotation.z = 0;
+        p.headGrp.rotation.x = 0;
+      }
+      return;
+    }
+
+    // 3. 煉神坊綠衣女鍛首：揮鎚敲打
+    if(p.mode === 'forge'){
+      p.root.position.copy(p.pts[0]);
+      const beat = (t * 2.1) % 1;
+      const swing = beat < 0.7 ? Math.sin((beat / 0.7) * Math.PI * 0.5) * -1.4 : -1.4 + ((beat - 0.7) / 0.3) * 1.75;
+      p.armR.rotation.x = swing;
+      p.body.rotation.x = Math.max(0, swing * 0.14);
+      return;
+    }
+
+    // 4. 暗閣粉衣少年閣首：躺椅悠哉晃腳／微側頭
+    if(p.mode === 'lounger'){
+      p.headGrp.rotation.y = Math.sin(t * 0.65) * 0.22;
+      p.armR.rotation.z = -0.15 + Math.sin(t * 1.1) * 0.08;
+      return;
+    }
+
+    // 5. 墜隳主樓入屋消失再走出
+    if(p.mode === 'door' && p.hiddenTimer > 0){
+      p.hiddenTimer -= dt;
+      p.root.visible = false;
+      if(p.hiddenTimer <= 0){
+        p.root.visible = true;
+        p.dir = -1;
+        p.seg = p.pts.length - 2;
+        p.t = 1;
+      }
+      return;
+    }
+
+    // 6. 沿路徑行走（loop / pingpong / door）
+    const pts = p.pts;
+    if(pts.length < 2) return;
+    const i0 = p.seg;
+    const i1 = p.mode === 'loop' ? (i0 + 1) % pts.length : i0 + 1;
+    const A = pts[i0], B = pts[i1];
+    const segLen = Math.max(0.01, A.distanceTo(B));
+    p.t += (p.speed * dt / segLen) * p.dir;
+
+    if(p.t >= 1){
+      p.t = 0;
+      if(p.mode === 'loop'){
+        p.seg = (p.seg + 1) % pts.length;
+      }else if(p.mode === 'pingpong'){
+        if(p.seg + 1 >= pts.length - 1){ p.dir = -1; p.t = 1; }
+        else p.seg++;
+      }else if(p.mode === 'door'){
+        if(p.seg + 1 >= pts.length - 1){
+          // 走入主樓正門，暫時消失 3.2 秒
+          p.hiddenTimer = 3.2;
+          p.root.visible = false;
+          return;
+        }else{
+          p.seg++;
         }
-      } else {
-        rig.armR.rotation.x = 0;
-        rig.armR.rotation.z = 0;
-        rig.head.rotation.x = 0;
-        rig.head.rotation.y = Math.sin(t * 0.5) * 0.22;
-        if(a.crow) a.crow.visible = false;
       }
-      return;
-    }
-
-    if(a.type === 'smith'){
-      // 煉神坊綠衣綠髮鍛首：揮鎚敲敲打打
-      const swing = Math.sin(t * 5.2 + a.phase);
-      const hit = Math.pow(Math.max(0, swing), 2);
-      rig.armR.rotation.x = -1.45 + hit * 1.35;
-      rig.torso.rotation.x = hit * 0.18;
-      rig.head.rotation.x = hit * 0.15;
-      return;
-    }
-
-    if(a.type === 'lounger'){
-      // 暗閣躺椅粉衣粉髮少年：悠哉晃腳與微微轉頭
-      rig.legR.rotation.x = -1.48 + Math.sin(t * 2.1) * 0.14;
-      rig.head.rotation.y = Math.sin(t * 0.6) * 0.25;
-      return;
-    }
-
-    if(a.type === 'walk'){
-      // 夜晚作息切換：日間訪客回屋，巡邏提燈出勤
-      if(a.dayOnly && isNight){
-        a.m.visible = false;
-        return;
-      }
-      if(rig.lanternObj){
-        rig.lanternObj.visible = nightF > 0.35;
-      }
-
-      // 主樓正門進入消失再出來
-      if(a.hideTimer > 0){
-        a.hideTimer -= dt;
-        a.m.visible = false;
-        return;
-      }
-      a.m.visible = true;
-
-      const target = a.pts[a.idx];
-      moveDir.subVectors(target, a.m.position);
-      const dist = moveDir.length();
-
-      if(dist < 0.22){
-        if(a.doorHide && target.distanceTo(a.doorHide.pos) < 0.35 && rnd() < 0.65){
-          a.hideTimer = a.doorHide.dur;
-        }
-        a.idx = (a.idx + 1) % a.pts.length;
-      } else {
-        moveDir.normalize();
-        a.m.position.addScaledVector(moveDir, Math.min(dist, a.speed * dt));
-        const targetYaw = Math.atan2(moveDir.x, moveDir.z);
-        let diff = targetYaw - a.m.rotation.y;
-        while(diff > Math.PI) diff -= Math.PI * 2;
-        while(diff < -Math.PI) diff += Math.PI * 2;
-        a.m.rotation.y += diff * Math.min(1, dt * 8);
-
-        // 走路擺臂與踏步
-        const stride = Math.sin(t * 6.5 + a.phase) * 0.55;
-        rig.legL.rotation.x = stride;
-        rig.legR.rotation.x = -stride;
-        rig.armL.rotation.x = rig.lanternObj && rig.lanternObj.visible ? -0.45 : -stride * 0.75;
-        rig.armR.rotation.x = stride * 0.75;
+    }else if(p.t <= 0 && p.dir < 0){
+      p.t = 1;
+      if(p.seg - 1 < 0){
+        p.dir = 1;
+        p.t = 0;
+      }else{
+        p.seg--;
       }
     }
+
+    const curA = pts[p.seg];
+    const curB = p.mode === 'loop' ? pts[(p.seg + 1) % pts.length] : pts[p.seg + 1];
+    p.root.position.lerpVectors(curA, curB, clamp(p.t, 0, 1));
+
+    tmpDir.subVectors(curB, curA);
+    if(p.dir < 0) tmpDir.negate();
+    if(tmpDir.lengthSq() > 0.0001){
+      const targetYaw = Math.atan2(tmpDir.x, tmpDir.z);
+      p.root.rotation.y = targetYaw;
+    }
+
+    // 古風漫步擺臂與輕微步態起伏
+    const stride = t * 6.5 * p.speed + p.phase;
+    p.body.position.y = Math.abs(Math.sin(stride)) * 0.045;
+    p.armR.rotation.x = Math.sin(stride) * 0.38;
+    p.armL.rotation.x = isNight && p.lanternMesh ? -0.45 : -Math.sin(stride) * 0.38;
   });
 }
+
+/* ════════════════════════════════════════════════════════════
+   ⑬ 主迴圈
+   ════════════════════════════════════════════════════════════ */
+const clock=new THREE.Clock();
+refreshNav(); refreshLayers(); applySkyByHour(simHour);
 
 function tick(){
   const dt=Math.min(clock.getDelta(),.05), t=clock.elapsedTime;
 
-  /* 時辰推演 */
-  if(fastForward){
-    simHour = (simHour + dt * 0.4) % 24; // 約 60 秒跑完 24 小時
-    applyHour(simHour);
-  } else if(timeMode === 'auto'){
-    const now = new Date();
-    const realHour = now.getHours() + now.getMinutes()/60 + now.getSeconds()/3600;
-    simHour += (realHour - simHour) * Math.min(1, dt * 2);
-    applyHour(simHour);
-  } else {
-    applyHour(simHour);
+  /* 時間推進 */
+  if(timeMode === 'auto'){
+    simHour = getDeviceHour();
+  }else if(fastForward){
+    simHour = (simHour + dt * (24 / 60)) % 24; // 約 60 秒跑完一天
   }
-
-  /* 音樂音量漸變 */
-  updateMusic(dt, currentNightFactor);
+  applySkyByHour(simHour);
+  updateBgm(dt, nightWeight);
 
   /* 鏡頭運鏡 */
   if(tween){
@@ -1439,7 +1499,7 @@ function tick(){
   }
   /* 導覽 */
   if(tour.on && !tween){ tour.dwell-=dt; if(tour.dwell<=0){ tour.i++; tour.i>=ORDER.length ? finishTour() : stepTour(); } }
-  /* 靠近暗閣解鎖 */
+  /* 靠近暗閣也會解鎖 */
   if(byId[6].locked && camera.position.distanceTo(anchor(byId[6]))<28) unlockHidden('✦ 你穿過了雲霧：暗閣已解鎖');
 
   /* 暗閣揭露 & 雲幕散開 */
@@ -1447,21 +1507,19 @@ function tick(){
     veilT+=dt; const k=clamp(veilT/3.2,0,1);
     veil.forEach(v=>{ v.g.position.x+=v.dx*dt*5; v.g.position.z+=v.dz*dt*5; v.m.opacity=.97*(1-k); v.g.visible=k<1; });
     reveal=clamp(veilT/2.5,0,1);
-    hBlue.emissiveIntensity=L(1,2.6,currentNightFactor)*reveal;
-    hRed.emissiveIntensity=L(.9,2.2,currentNightFactor)*reveal;
+    hBlue.emissiveIntensity=L(1,2.6,nightWeight)*reveal; hRed.emissiveIntensity=L(.9,2.2,nightWeight)*reveal;
     if(k>=1) veilT=-2;
   }
-
   /* 燈光 */
   lamps.forEach((o,i)=>{
-    let I=o.base*(o.always+(1-o.always)*currentNightFactor);
+    let I=o.base*(o.always+(1-o.always)*nightWeight);
     if(o.flicker) I*=.82+.18*Math.sin(t*9+i)*Math.sin(t*3.1+i*2);
     if(o.hidden) I*=reveal;
     o.l.intensity=I;
   });
   glowFire.emissiveIntensity=1.5+.35*Math.sin(t*8);
 
-  /* 雲飄動、碎岩、信鴉、火星與小人 */
+  /* 雲飄動、碎岩、信鴉、暗閣卷宗、火星 */
   clouds.forEach(c=>{ c.g.position.x+=c.v*dt; if(c.g.position.x>135) c.g.position.x=-135; });
   floaters.forEach(f=>{ f.m.position.y=f.y+Math.sin(t*f.sp+f.ph)*1.4; f.m.rotation.y+=dt*.1; });
   crows.forEach(o=>{
@@ -1476,7 +1534,8 @@ function tick(){
     p.needsUpdate=true;
   });
 
-  updateActors(dt, t, currentNightFactor);
+  /* 小人更新 */
+  updatePeople(dt, t);
 
   if(routesGroup.visible) routes.forEach(r=>r.dots.forEach(d=>{ d.m.position.copy(r.curve.getPointAt((t*r.sp+d.o)%1)); d.m.rotation.y=t*3; }));
   if(ringsGroup.visible) STATIONS.forEach(s=>{ const k=1+.025*Math.sin(t*2.2+s.id); s.ring.scale.set(k,k,1); });
@@ -1489,9 +1548,8 @@ function tick(){
   requestAnimationFrame(tick);
 }
 tick();
-setTimeout(()=>{ $('#hint').style.opacity=0; },12000);
 
-window.__map={THREE,scene,camera,controls,STATIONS,actors};
+window.__map={THREE,scene,camera,controls,STATIONS};
 </script>
 </body>
 </html>
